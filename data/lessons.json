@@ -1,0 +1,1614 @@
+{
+ "title": "VMD Lab",
+ "subtitle": "MIP 662 · practice with VMD 1.9",
+ "intro": "<p>VMD is the program we use to look at molecular dynamics trajectories. These lessons walk through the parts of VMD you need for that work: loading a GROMACS trajectory, choosing what to draw and how, measuring distances, angles and hydrogen bonds over time, and making images and movies.</p><p>Each exercise opens a practice copy of VMD 1.9 inside this page, with the same windows and menus as the real program. The trajectory is a real 500 ps simulation of the antimicrobial peptide magainin 2 in water, the same system you set up in the GROMACS visualizer. A list beside each task ticks off the steps as you do them. You can download the same files below and repeat every exercise in real VMD on your own computer.</p>",
+ "filesIntro": "<p>These are the files the practice VMD loads. They came from a GROMACS run of magainin 2 (23 residues) in a box of TIP3P water with Na+ and Cl- ions, AMBER03 force field. We centered the peptide and made each molecule whole with <code>gmx trjconv -pbc mol -center</code> before saving them, so the peptide does not break across the box edges. Download them to use with real VMD.</p>",
+ "install": "<p>VMD is free for academic use from the <a href=\"https://www.ks.uiuc.edu/Development/Download/download.cgi?PackageName=VMD\">VMD download page</a> (you register once with your CSU email). These lessons match VMD 1.9. The newest builds are VMD 1.9.4 alpha versions, listed on the <a href=\"https://www.ks.uiuc.edu/Research/vmd/alpha/\">VMD test release page</a>: 1.9.4a57 for Mac (Apple Silicon and Intel), 1.9.4a53 for Windows and 1.9.4a55 for Linux. VMD 1.9.3 has the same windows if you already have it. Skip VMD 2.0 for this course, because it is an early test version and its windows are different.</p><p>To open the files in real VMD, start VMD, choose <b>File &gt; New Molecule...</b>, load <span class=\"mono\">magainin2_md.gro</span>, then load <span class=\"mono\">magainin2_md.xtc</span> into the same molecule, exactly as in lesson 2.</p>",
+ "files": [
+  {
+   "name": "magainin2_md.gro",
+   "about": "The structure: every atom's name, residue and starting position (35,315 atoms, the start of the production run).",
+   "size": "1.6 MB"
+  },
+  {
+   "name": "magainin2_md.xtc",
+   "about": "The trajectory: 101 frames, one every 5 ps from 0 to 500 ps. Coordinates only, so it needs the .gro first.",
+   "size": "13 MB"
+  }
+ ],
+ "lessons": [
+  {
+   "id": "windows",
+   "title": "Find your way around VMD",
+   "summary": "The three windows VMD opens, and how the mouse moves the molecule.",
+   "intro": "<p>VMD opens three windows when it starts. <b>VMD Main</b> holds the menus, the list of loaded molecules and the controls for playing a trajectory. The <b>OpenGL Display</b> is the 3D picture. The <b>VMD Console</b> (a terminal on Mac and Linux) prints messages, and it is the first place to look when something does not work.</p><p>In the molecule list, each loaded file gets an ID number (the first one is 0). The letters T, A, D and F mean Top, Active, Drawn and Fixed. Top is the molecule that menus act on. Clicking D hides or shows a molecule without deleting it.</p><p>The mouse works in modes. In Rotate mode (the default) a left drag turns the molecule. Translate mode moves it, and Scale mode zooms. The scroll wheel zooms in any mode. VMD also has keys for each mode, typed while the 3D display is the active window: <kbd>r</kbd> rotate, <kbd>t</kbd> translate, <kbd>s</kbd> scale, and <kbd>=</kbd> to reset the view when you get lost.</p>",
+   "exercises": [
+    {
+     "id": "look",
+     "title": "Look around",
+     "prompt": "<p>We loaded the magainin 2 structure for you. Every atom is drawn as lines, so you mostly see the water box. Turn the system with a left drag in the display, zoom with the scroll wheel, then use <b>Display &gt; Reset View</b> to bring it back.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro"
+      ]
+     },
+     "checks": [
+      {
+       "type": "event",
+       "name": "rotated",
+       "say": "Rotate the system with a left drag in the display"
+      },
+      {
+       "type": "event",
+       "name": "zoomed",
+       "say": "Zoom with the scroll wheel"
+      },
+      {
+       "type": "event",
+       "name": "resetView",
+       "say": "Reset the view (Display &gt; Reset View, or press = in the display)"
+      }
+     ],
+     "hints": [
+      "<p>Press and drag on the black display area. The scroll wheel (or two fingers on a trackpad) zooms.</p>",
+      "<p>Reset View is the first item in the Display menu of VMD Main.</p>"
+     ],
+     "explain": "<ol><li>Left drag in the display to rotate.</li><li>Scroll to zoom.</li><li>Choose <b>Display &gt; Reset View</b>.</li></ol>",
+     "questions": [
+      {
+       "ask": "<p>How many atoms does the molecule have? Read it from the molecule list in VMD Main.</p>",
+       "type": "number",
+       "answer": 35315,
+       "tol": 0,
+       "hint": "Look in the Atoms column of VMD Main."
+      },
+      {
+       "ask": "<p>What does the T beside molecule 0 mean?</p>",
+       "type": "choice",
+       "options": [
+        "It is the top molecule",
+        "It has a trajectory",
+        "It is transparent"
+       ],
+       "answer": "It is the top molecule",
+       "hint": "T, A, D and F are Top, Active, Drawn and Fixed."
+      }
+     ]
+    },
+    {
+     "id": "modes",
+     "title": "Mouse modes and keys",
+     "prompt": "<p>Click the display once so it is the active window. Press <kbd>t</kbd> and drag to move the system across the screen. Press <kbd>s</kbd> and drag left and right to zoom. Then press <kbd>r</kbd> to go back to rotating. The same modes are in the <b>Mouse</b> menu.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro"
+      ]
+     },
+     "checks": [
+      {
+       "type": "event",
+       "name": "translated",
+       "say": "Move the system in Translate mode"
+      },
+      {
+       "type": "event",
+       "name": "scaled",
+       "say": "Zoom in Scale mode"
+      },
+      {
+       "type": "mouse",
+       "mode": "rotate",
+       "say": "Finish back in Rotate mode"
+      }
+     ],
+     "hints": [
+      "<p>The keys only work after you click inside the 3D display. A note in its top right corner shows the mode.</p>",
+      "<p>You can also pick <b>Mouse &gt; Translate Mode</b> and <b>Mouse &gt; Scale Mode</b> from VMD Main.</p>"
+     ],
+     "explain": "<ol><li>Click the display, press <kbd>t</kbd>, and drag.</li><li>Press <kbd>s</kbd> and drag left or right.</li><li>Press <kbd>r</kbd>.</li></ol>",
+     "questions": [
+      {
+       "ask": "<p>Which key puts the mouse back in Rotate mode?</p>",
+       "type": "text",
+       "answer": [
+        "r"
+       ],
+       "hint": "The first letter of the mode."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "load",
+   "title": "Load a GROMACS trajectory",
+   "summary": "The .gro holds the atoms, the .xtc holds the motion. Load them in that order.",
+   "intro": "<p>A GROMACS run gives VMD two kinds of file. The <b>.gro</b> file lists every atom with its name, residue and position, so it defines the molecule. The <b>.xtc</b> file holds only coordinates, frame after frame, in the same atom order. An .xtc on its own has no atom names, so VMD cannot build a molecule from it.</p><p>We therefore load the .gro as a new molecule, then load the .xtc <i>into that same molecule</i>. Both steps use the <b>Molecule File Browser</b> (<b>File &gt; New Molecule...</b>). The menu at the top, <b>Load files for:</b>, decides where a file goes: <b>New Molecule</b> or an existing molecule such as <span class=\"mono\">0: magainin2_md.gro</span>.</p><p>VMD reads the file type from the ending, so <b>Determine file type</b> can stay on Automatically. The First, Last and Stride boxes load part of a long trajectory (Stride 10 keeps every tenth frame), which saves memory on big systems.</p>",
+   "exercises": [
+    {
+     "id": "gro",
+     "title": "Load the structure",
+     "prompt": "<p>Open <b>File &gt; New Molecule...</b>, press <b>Browse...</b>, pick <span class=\"mono\">magainin2_md.gro</span> and press <b>Load</b>. Watch the VMD Console as it loads.</p>",
+     "setup": {},
+     "checks": [
+      {
+       "type": "molecule",
+       "file": "magainin2_md.gro",
+       "say": "Load magainin2_md.gro as a new molecule"
+      }
+     ],
+     "hints": [
+      "<p>File is the first menu in VMD Main. Leave <b>Load files for:</b> on New Molecule.</p>",
+      "<p>After Browse..., double click the file name, or click it and press Open.</p>"
+     ],
+     "explain": "<ol><li><b>File &gt; New Molecule...</b></li><li><b>Browse...</b>, choose magainin2_md.gro, <b>Open</b>.</li><li><b>Load</b>.</li></ol>",
+     "questions": [
+      {
+       "ask": "<p>How many residues does the console report? (Every water molecule and ion counts as a residue.)</p>",
+       "type": "number",
+       "answer": 11707,
+       "tol": 0,
+       "hint": "Look for the line that starts with Info)    Residues:"
+      },
+      {
+       "ask": "<p>How many frames does the molecule have right after loading the .gro?</p>",
+       "type": "number",
+       "answer": 1,
+       "tol": 0,
+       "hint": "Check the Frames column in VMD Main."
+      }
+     ]
+    },
+    {
+     "id": "xtc",
+     "title": "Add the trajectory",
+     "prompt": "<p>The structure is loaded. Now open the Molecule File Browser again, set <b>Load files for:</b> to <span class=\"mono\">0: magainin2_md.gro</span>, browse to <span class=\"mono\">magainin2_md.xtc</span>, and press <b>Load</b>.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro"
+      ]
+     },
+     "checks": [
+      {
+       "type": "molecule",
+       "file": "magainin2_md.gro",
+       "frames": 102,
+       "say": "Molecule 0 has all 102 frames"
+      }
+     ],
+     "hints": [
+      "<p>The important part is <b>Load files for:</b>. It must name molecule 0, not New Molecule.</p>"
+     ],
+     "explain": "<ol><li><b>File &gt; New Molecule...</b> (or <b>File &gt; Load Data Into Molecule...</b>).</li><li>Set <b>Load files for:</b> to 0: magainin2_md.gro.</li><li><b>Browse...</b>, choose magainin2_md.xtc, <b>Load</b>.</li></ol>",
+     "questions": [
+      {
+       "ask": "<p>How many frames does molecule 0 have now?</p>",
+       "type": "number",
+       "answer": 102,
+       "tol": 0,
+       "hint": "Check the Frames column again."
+      },
+      {
+       "ask": "<p>The .xtc file holds 101 frames. Why does VMD show 102?</p>",
+       "type": "choice",
+       "options": [
+        "Frame 0 is the position from the .gro file",
+        "VMD copies the last frame",
+        "The .xtc file really has one more frame"
+       ],
+       "answer": "Frame 0 is the position from the .gro file",
+       "hint": "What did VMD already have before the .xtc went in?"
+      }
+     ]
+    },
+    {
+     "id": "mistake",
+     "title": "When the .xtc goes to the wrong place",
+     "prompt": "<p>A common mistake is to load the .xtc as a <b>New Molecule</b>. Try it on purpose: open the Molecule File Browser, leave <b>Load files for:</b> on New Molecule, and load <span class=\"mono\">magainin2_md.xtc</span>. Read the message. Then load the two files the right way.</p>",
+     "setup": {},
+     "checks": [
+      {
+       "type": "event",
+       "name": "loadFailed",
+       "say": "Try loading the .xtc as a new molecule and read the message"
+      },
+      {
+       "type": "molecule",
+       "file": "magainin2_md.gro",
+       "frames": 102,
+       "say": "Load the .gro, then the .xtc into it (102 frames)"
+      }
+     ],
+     "hints": [
+      "<p>The message appears in the File Browser and in the VMD Console.</p>",
+      "<p>Load the .gro as New Molecule first, then switch <b>Load files for:</b> to molecule 0 for the .xtc.</p>"
+     ],
+     "explain": "<p>The .xtc has coordinates but no atom names, so it can only go into a molecule that already exists. Load magainin2_md.gro as New Molecule, then load magainin2_md.xtc with <b>Load files for:</b> set to 0: magainin2_md.gro.</p>",
+     "questions": [
+      {
+       "ask": "<p>What does VMD need before it can read an .xtc file?</p>",
+       "type": "choice",
+       "options": [
+        "A molecule from the .gro, with the atom names",
+        "Nothing, the .xtc is enough",
+        "A second .xtc file"
+       ],
+       "answer": "A molecule from the .gro, with the atom names",
+       "hint": "What does an .xtc leave out?"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "play",
+   "title": "Play the trajectory",
+   "summary": "The animation controls, frame numbers and time, looping, and smoothing.",
+   "intro": "<p>The controls at the bottom of VMD Main play the trajectory. From left to right the buttons jump to the first frame, play backward, step back one frame, step forward, play forward and jump to the last frame. The box shows the current frame, and you can type a frame number into it. The slider scrubs through the frames.</p><p>Below them, <b>step</b> sets how many frames each move skips, <b>speed</b> sets how fast VMD plays, and the menu sets what happens at the end: <b>Once</b> stops, <b>Loop</b> starts again, and <b>Rock</b> plays back and forth.</p><p>Frame numbers are not times. Our .xtc saved a frame every 5 ps, and frame 0 is the .gro, so frame 1 is 0 ps, frame 2 is 5 ps, and the last frame (101) is 500 ps. To convert a frame number to time here, subtract one and multiply by 5 ps.</p><p>Small, fast motions can hide the slower ones. The <b>Trajectory Smoothing Window Size</b> on the Trajectory tab of Graphical Representations averages each atom over several frames before drawing it. It changes only the picture, never the data.</p>",
+   "exercises": [
+    {
+     "id": "controls",
+     "title": "Play, step and jump",
+     "prompt": "<p>We drew the peptide as a cartoon and left out the water. Press play (▶) and let the trajectory run to the last frame. Then step one frame at a time with ▷ or ◁, and type <b>51</b> into the frame box and press Return.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "NewCartoon",
+        "coloring": "Structure"
+       }
+      ],
+      "frame": 0
+     },
+     "checks": [
+      {
+       "type": "event",
+       "name": "playedToEnd",
+       "say": "Play the trajectory to the last frame"
+      },
+      {
+       "type": "event",
+       "name": "step",
+       "say": "Step one frame with ◁ or ▷"
+      },
+      {
+       "type": "frame",
+       "value": 51,
+       "say": "Go to frame 51 by typing it"
+      }
+     ],
+     "hints": [
+      "<p>Play is the ▶ button. Click it again to stop.</p>",
+      "<p>The frame box sits between the step buttons. Type the number and press Return.</p>"
+     ],
+     "explain": "<ol><li>Press ▶ and wait for the last frame.</li><li>Press ▷ or ◁ once.</li><li>Type 51 in the frame box, press Return.</li></ol>",
+     "questions": [
+      {
+       "ask": "<p>What simulation time, in ps, is frame 51?</p>",
+       "type": "number",
+       "answer": 250,
+       "tol": 0,
+       "hint": "Subtract one from the frame number, then multiply by 5 ps."
+      },
+      {
+       "ask": "<p>What is the number of the last frame?</p>",
+       "type": "number",
+       "answer": 101,
+       "tol": 0,
+       "hint": "Use the jump to end button (▶|)."
+      }
+     ]
+    },
+    {
+     "id": "rock",
+     "title": "Step size and looping",
+     "prompt": "<p>Set <b>step</b> to 5 and the loop menu to <b>Rock</b>, then play. The peptide now swings back and forth through the run, five frames at a time.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "NewCartoon",
+        "coloring": "Structure"
+       }
+      ],
+      "frame": 0
+     },
+     "checks": [
+      {
+       "type": "anim",
+       "minStep": 5,
+       "say": "Set step to 5 or more"
+      },
+      {
+       "type": "anim",
+       "style": "Rock",
+       "say": "Set the loop menu to Rock"
+      },
+      {
+       "type": "event",
+       "name": "play",
+       "say": "Play it"
+      }
+     ],
+     "hints": [
+      "<p>step and the loop menu are on the row below the play buttons.</p>"
+     ],
+     "explain": "<ol><li>Type 5 in <b>step</b>.</li><li>Choose <b>Rock</b>.</li><li>Press ▶.</li></ol>",
+     "questions": [
+      {
+       "ask": "<p>What does Rock do when it reaches the last frame?</p>",
+       "type": "choice",
+       "options": [
+        "Plays backward to the start, then forward again",
+        "Stops",
+        "Jumps to frame 0 and plays forward"
+       ],
+       "answer": "Plays backward to the start, then forward again",
+       "hint": ""
+      }
+     ]
+    },
+    {
+     "id": "smooth",
+     "title": "Smooth the motion",
+     "prompt": "<p>Open <b>Graphics &gt; Representations...</b>, click the NewCartoon rep, open the <b>Trajectory</b> tab, and set <b>Trajectory Smoothing Window Size</b> to 5. Play the trajectory and compare it with before.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "NewCartoon",
+        "coloring": "Structure"
+       }
+      ],
+      "frame": 0
+     },
+     "checks": [
+      {
+       "type": "rep",
+       "selection": "protein",
+       "drawing": "NewCartoon",
+       "minSmooth": 5,
+       "say": "Smooth the cartoon over 5 or more frames"
+      }
+     ],
+     "hints": [
+      "<p>The Trajectory tab is beside Draw style and Selections, near the bottom of Graphical Representations.</p>"
+     ],
+     "explain": "<ol><li><b>Graphics &gt; Representations...</b></li><li>Click the NewCartoon rep.</li><li><b>Trajectory</b> tab, set the smoothing window to 5, press Return.</li></ol>",
+     "questions": [
+      {
+       "ask": "<p>Does smoothing change the coordinates in the .xtc file?</p>",
+       "type": "choice",
+       "options": [
+        "No, it only changes what VMD draws",
+        "Yes, it writes averaged coordinates back to the file"
+       ],
+       "answer": "No, it only changes what VMD draws",
+       "hint": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "reps",
+   "title": "Representations",
+   "summary": "Drawing methods, coloring methods, and several reps at once.",
+   "intro": "<p>VMD draws a molecule through <b>representations</b> (reps). Each rep has four parts: a <b>selection</b> (which atoms), a <b>drawing method</b> (how), a <b>coloring method</b> and a <b>material</b>. A new molecule gets one rep: Lines, colored by Name, for all atoms. You manage reps in <b>Graphics &gt; Representations...</b></p><ul><li><b>Lines</b>, <b>Licorice</b> (sticks), <b>VDW</b> (spheres the size of each atom) and <b>CPK</b> (balls and sticks) show atoms.</li><li><b>NewCartoon</b>, <b>Tube</b> and <b>Trace</b> show the protein backbone and its secondary structure.</li><li><b>HBonds</b> draws hydrogen bonds (lesson 7).</li></ul><p>Coloring by <b>Name</b> uses the first letter of each atom name (C cyan, N blue, O red, H white, S yellow). <b>ResType</b> colors residues as nonpolar (white), polar (green), acidic (red) and basic (blue). <b>Structure</b> colors helices purple.</p><p><b>Create Rep</b> copies the selected rep, so you change the copy rather than starting from scratch. To change a rep, click it in the list first. Double click a rep to hide it. Hidden reps turn pink in the list and stay ready to show again.</p>",
+   "exercises": [
+    {
+     "id": "cartoon",
+     "title": "A cartoon colored by structure",
+     "prompt": "<p>Change the default rep so it shows only the peptide, as a NewCartoon colored by Structure. In <b>Selected Atoms</b> type <span class=\"mono\">protein</span> and press Return, then set the drawing and coloring methods on the Draw style tab.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "frame": 0,
+      "open": [
+       "reps"
+      ]
+     },
+     "checks": [
+      {
+       "type": "rep",
+       "selection": "protein",
+       "drawing": "NewCartoon",
+       "coloring": "Structure",
+       "say": "A NewCartoon rep of protein, colored by Structure"
+      },
+      {
+       "type": "noRep",
+       "drawing": "Lines",
+       "selection": "all",
+       "say": "No Lines rep of every atom left on screen"
+      }
+     ],
+     "hints": [
+      "<p>Click the rep in the list first, so the changes go to it.</p>",
+      "<p>Type the selection, then press Return. Changing the text alone does not apply it.</p>"
+     ],
+     "explain": "<ol><li><b>Graphics &gt; Representations...</b></li><li>Selected Atoms: <span class=\"mono\">protein</span>, Return.</li><li>Drawing Method: NewCartoon. Coloring Method: Structure.</li></ol>",
+     "questions": [
+      {
+       "ask": "<p>What color does Structure give the helix?</p>",
+       "type": "choice",
+       "options": [
+        "Purple",
+        "Yellow",
+        "Cyan"
+       ],
+       "answer": "Purple",
+       "hint": ""
+      }
+     ]
+    },
+    {
+     "id": "lysines",
+     "title": "Side chains as Licorice",
+     "prompt": "<p>Keep the cartoon and add a second rep. Press <b>Create Rep</b>, change the copy to <span class=\"mono\">resname LYS</span>, drawn as Licorice and colored by Name. Magainin 2 is positively charged, and the lysines carry most of that charge.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "NewCartoon",
+        "coloring": "Structure"
+       }
+      ],
+      "frame": 0,
+      "open": [
+       "reps"
+      ]
+     },
+     "checks": [
+      {
+       "type": "rep",
+       "selection": "protein",
+       "drawing": "NewCartoon",
+       "say": "The peptide is still a NewCartoon"
+      },
+      {
+       "type": "rep",
+       "selection": "resname LYS",
+       "drawing": "Licorice",
+       "coloring": "Name",
+       "say": "A Licorice rep of resname LYS, colored by Name"
+      }
+     ],
+     "hints": [
+      "<p>Create Rep copies the selected rep. Click the copy before you change it.</p>"
+     ],
+     "explain": "<ol><li><b>Create Rep</b>.</li><li>Selected Atoms: <span class=\"mono\">resname LYS</span>, Return.</li><li>Drawing Method: Licorice. Coloring Method: Name.</li></ol>",
+     "questions": [
+      {
+       "ask": "<p>How many lysines does magainin 2 have?</p>",
+       "type": "number",
+       "answer": 4,
+       "tol": 0,
+       "hint": "Count the Licorice side chains, or the K in GIGKFLHSAKKFGKAFVGEIMNS."
+      }
+     ]
+    },
+    {
+     "id": "ions",
+     "title": "Ions as spheres",
+     "prompt": "<p>Add a rep that draws the ions as VDW spheres. Open the <b>Selections</b> tab, click <span class=\"mono\">resname</span> under Keywords, and look at the Value list to find the ion names. Then use <span class=\"mono\">ion</span>, or the two residue names, as the selection.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "NewCartoon",
+        "coloring": "Structure"
+       }
+      ],
+      "frame": 0,
+      "open": [
+       "reps"
+      ]
+     },
+     "checks": [
+      {
+       "type": "rep",
+       "selection": "resname NA CL",
+       "drawing": "VDW",
+       "say": "A VDW rep of the sodium and chloride ions"
+      }
+     ],
+     "hints": [
+      "<p>The Value list shows every residue name in the system, including SOL for water.</p>",
+      "<p><span class=\"mono\">ion</span> is a VMD macro that picks common ion residue names.</p>"
+     ],
+     "explain": "<ol><li><b>Create Rep</b>.</li><li>Selected Atoms: <span class=\"mono\">ion</span> (or <span class=\"mono\">resname NA CL</span>), Return.</li><li>Drawing Method: VDW.</li></ol>",
+     "questions": [
+      {
+       "ask": "<p>Which two ion residue names does the Value list show?</p>",
+       "type": "choice",
+       "options": [
+        "NA and CL",
+        "SOD and CLA",
+        "K and CL"
+       ],
+       "answer": "NA and CL",
+       "hint": "Click resname in the Keywords list on the Selections tab."
+      }
+     ]
+    },
+    {
+     "id": "hide",
+     "title": "Hide a rep without deleting it",
+     "prompt": "<p>We added a Lines rep of all the water. It hides the peptide. Double click the water rep in the list to hide it, and keep the cartoon on screen.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "NewCartoon",
+        "coloring": "Structure"
+       },
+       {
+        "selection": "water",
+        "drawing": "Lines",
+        "coloring": "Name"
+       }
+      ],
+      "frame": 0,
+      "open": [
+       "reps"
+      ]
+     },
+     "checks": [
+      {
+       "type": "rep",
+       "selection": "water",
+       "visible": false,
+       "say": "The water rep is hidden"
+      },
+      {
+       "type": "rep",
+       "selection": "protein",
+       "drawing": "NewCartoon",
+       "say": "The cartoon still shows"
+      }
+     ],
+     "hints": [
+      "<p>Double click on the line for the water rep, not single click.</p>"
+     ],
+     "explain": "<p>Double click the water rep. It turns pink in the list and disappears from the display. Double click it again to bring it back.</p>",
+     "questions": [
+      {
+       "ask": "<p>How does a hidden rep look in the list?</p>",
+       "type": "choice",
+       "options": [
+        "Pink",
+        "Gray and crossed out",
+        "It disappears from the list"
+       ],
+       "answer": "Pink",
+       "hint": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "select",
+   "title": "Select atoms and residues",
+   "summary": "The selection language: residues, atom names, distances, and and, or, not.",
+   "intro": "<p>The <b>Selected Atoms</b> box takes VMD's selection language. A selection is a keyword followed by values, joined by <span class=\"mono\">and</span>, <span class=\"mono\">or</span> and <span class=\"mono\">not</span>, with brackets where the order matters.</p><ul><li><span class=\"mono\">protein</span>, <span class=\"mono\">water</span>, <span class=\"mono\">ion</span>, <span class=\"mono\">backbone</span>, <span class=\"mono\">hydrogen</span> are single words (macros).</li><li><span class=\"mono\">resid 7</span>, <span class=\"mono\">resid 7 to 12</span>, <span class=\"mono\">resname LYS ARG</span> pick residues by number or name.</li><li><span class=\"mono\">name CA</span> picks atoms by name. CA is the alpha carbon, so <span class=\"mono\">name CA</span> gives one atom per residue.</li><li><span class=\"mono\">within 3 of protein</span> picks every atom within 3 &#8491; of any protein atom. <span class=\"mono\">same residue as ...</span> grows a selection to whole residues, so a water is never cut in half.</li></ul><p>Distances change as the trajectory plays, so a <span class=\"mono\">within</span> selection made at one frame goes stale. Tick <b>Update Selection Every Frame</b> on the Trajectory tab and VMD recomputes it at every frame.</p><p>The <b>Selections</b> tab lists the single words and keywords, and the values in this system. Double click a word to add it to the box.</p>",
+   "exercises": [
+    {
+     "id": "resid",
+     "title": "Residues by number",
+     "prompt": "<p>Add a Licorice rep of residues 7 to 12, next to the cartoon.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "NewCartoon",
+        "coloring": "Structure"
+       }
+      ],
+      "frame": 0,
+      "open": [
+       "reps"
+      ]
+     },
+     "checks": [
+      {
+       "type": "rep",
+       "selection": "resid 7 to 12",
+       "drawing": "Licorice",
+       "say": "A Licorice rep of resid 7 to 12"
+      }
+     ],
+     "hints": [
+      "<p>Create Rep, then type <span class=\"mono\">resid 7 to 12</span> and press Return.</p>"
+     ],
+     "explain": "<ol><li><b>Create Rep</b>.</li><li>Selected Atoms: <span class=\"mono\">resid 7 to 12</span>, Return.</li><li>Drawing Method: Licorice.</li></ol>",
+     "questions": [
+      {
+       "ask": "<p>What is the residue name of resid 7? Press <kbd>0</kbd> in the display (Mouse &gt; Query), click an atom of the new rep, and read the VMD Console.</p>",
+       "type": "text",
+       "answer": [
+        "HIS",
+        "His",
+        "histidine",
+        "H"
+       ],
+       "hint": "The console prints resname and resid for the atom you click. The sequence is GIGKFLHSAKKFGKAFVGEIMNS."
+      }
+     ]
+    },
+    {
+     "id": "names",
+     "title": "Atoms by name",
+     "prompt": "<p>Add a VDW rep of the alpha carbons only. Spheres on the backbone make each residue easy to count.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "NewCartoon",
+        "coloring": "Structure"
+       }
+      ],
+      "frame": 0,
+      "open": [
+       "reps"
+      ]
+     },
+     "checks": [
+      {
+       "type": "rep",
+       "selection": "name CA",
+       "drawing": "VDW",
+       "say": "A VDW rep of name CA"
+      }
+     ],
+     "hints": [
+      "<p>The alpha carbon is named CA.</p>"
+     ],
+     "explain": "<ol><li><b>Create Rep</b>.</li><li>Selected Atoms: <span class=\"mono\">name CA</span>, Return.</li><li>Drawing Method: VDW.</li></ol>",
+     "questions": [
+      {
+       "ask": "<p>How many alpha carbons are there?</p>",
+       "type": "number",
+       "answer": 23,
+       "tol": 0,
+       "hint": "One per residue."
+      }
+     ]
+    },
+    {
+     "id": "logic",
+     "title": "and, or, not",
+     "prompt": "<p>Draw the peptide as Licorice without its hydrogens. Write the selection with <span class=\"mono\">and not</span>.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "Licorice",
+        "coloring": "Name"
+       }
+      ],
+      "frame": 0,
+      "open": [
+       "reps"
+      ]
+     },
+     "checks": [
+      {
+       "type": "rep",
+       "selection": "protein and not hydrogen",
+       "drawing": "Licorice",
+       "say": "A Licorice rep of the peptide without hydrogens"
+      }
+     ],
+     "hints": [
+      "<p>Start from <span class=\"mono\">protein</span> and take away <span class=\"mono\">hydrogen</span>.</p>"
+     ],
+     "explain": "<p>Selected Atoms: <span class=\"mono\">protein and not hydrogen</span>, Drawing Method: Licorice.</p>",
+     "questions": [
+      {
+       "ask": "<p>Which selection picks the same atoms as <span class=\"mono\">protein and not hydrogen</span>?</p>",
+       "type": "choice",
+       "options": [
+        "protein and noh",
+        "protein or noh",
+        "not protein and hydrogen"
+       ],
+       "answer": "protein and noh",
+       "hint": "noh is a macro for not hydrogen."
+      }
+     ]
+    },
+    {
+     "id": "within",
+     "title": "Water near the peptide",
+     "prompt": "<p>Add a Licorice rep of the whole water molecules within 3 &#8491; of the peptide, and make it update every frame. Then play the trajectory and watch the shell of water change.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "NewCartoon",
+        "coloring": "Structure"
+       }
+      ],
+      "frame": 0,
+      "open": [
+       "reps"
+      ]
+     },
+     "checks": [
+      {
+       "type": "rep",
+       "selection": "same residue as (water and within 3 of protein)",
+       "drawing": "Licorice",
+       "say": "A Licorice rep of whole waters within 3 &#8491; of protein"
+      },
+      {
+       "type": "rep",
+       "selectionHas": "within",
+       "updateSel": true,
+       "say": "Update Selection Every Frame is on for it"
+      },
+      {
+       "type": "event",
+       "name": "play",
+       "say": "Play the trajectory"
+      }
+     ],
+     "hints": [
+      "<p>Write it as <span class=\"mono\">same residue as (water and within 3 of protein)</span>.</p>",
+      "<p>Update Selection Every Frame is on the Trajectory tab.</p>"
+     ],
+     "explain": "<ol><li><b>Create Rep</b>, Selected Atoms: <span class=\"mono\">same residue as (water and within 3 of protein)</span>, Licorice.</li><li>Trajectory tab: tick <b>Update Selection Every Frame</b>.</li><li>Press ▶.</li></ol>",
+     "questions": [
+      {
+       "ask": "<p>What happens to the waters as the trajectory plays?</p>",
+       "type": "choice",
+       "options": [
+        "Different water molecules move in and out of the shell",
+        "The same waters stay stuck to the peptide",
+        "The waters vanish after the first frame"
+       ],
+       "answer": "Different water molecules move in and out of the shell",
+       "hint": ""
+      },
+      {
+       "ask": "<p>Without <b>Update Selection Every Frame</b>, which waters would VMD draw?</p>",
+       "type": "choice",
+       "options": [
+        "The ones near the peptide in the frame where the selection was made",
+        "All the water in the box",
+        "None"
+       ],
+       "answer": "The ones near the peptide in the frame where the selection was made",
+       "hint": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "measure",
+   "title": "Measure distances and angles",
+   "summary": "Label atoms, bonds and angles with the mouse, then graph them over the trajectory.",
+   "intro": "<p>VMD measures geometry with <b>labels</b>. In the display, press <kbd>1</kbd> and click an atom to label it, <kbd>2</kbd> and click two atoms for a distance, <kbd>3</kbd> and click three atoms for an angle, and <kbd>4</kbd> and click four atoms for a dihedral. The same modes are under <b>Mouse &gt; Label</b>. The value on screen updates as the trajectory plays.</p><p>Every label is listed in <b>Graphics &gt; Labels...</b>, by category (Atoms, Bonds, Angles, Dihedrals). There you can hide, show and delete labels. The <b>Graph</b> tab plots a label over every frame, and <b>Save...</b> writes the numbers to a file you can plot yourself, for example in Plot Lab.</p><p>VMD calls a distance label a \"bond\" even when the two atoms are not bonded. Distances are in &#8491;ngstr&ouml;m and angles in degrees.</p><p>Clicking a single atom in a crowded system is fiddly. We drew the alpha carbons as large spheres so they are easy to hit. Each click also prints the atom's details in the VMD Console.</p>",
+   "exercises": [
+    {
+     "id": "atom",
+     "title": "Label an atom",
+     "prompt": "<p>Press <kbd>1</kbd> in the display (or choose <b>Mouse &gt; Label &gt; Atoms</b>), then click the alpha carbon at the N-terminal end of the helix, residue 1.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "NewCartoon",
+        "coloring": "Structure"
+       },
+       {
+        "selection": "name CA",
+        "drawing": "VDW",
+        "coloring": "ResID",
+        "params": {
+         "sphereScale": 1.2
+        }
+       }
+      ],
+      "frame": 0
+     },
+     "checks": [
+      {
+       "type": "label",
+       "category": "Atoms",
+       "atoms": [
+        "resid 1 and name CA"
+       ],
+       "say": "An atom label on the CA of residue 1"
+      }
+     ],
+     "hints": [
+      "<p>Each click prints the atom's resid in the VMD Console. Try the spheres at both ends.</p>",
+      "<p>A wrong label can be deleted in <b>Graphics &gt; Labels...</b>.</p>"
+     ],
+     "explain": "<ol><li>Click the display, press <kbd>1</kbd>.</li><li>Click the end sphere whose console line says resid: 1.</li></ol>",
+     "questions": [
+      {
+       "ask": "<p>What residue name does the label show for residue 1?</p>",
+       "type": "text",
+       "answer": [
+        "GLY",
+        "Gly",
+        "glycine",
+        "G"
+       ],
+       "hint": "The label reads like GLY1:CA."
+      }
+     ]
+    },
+    {
+     "id": "length",
+     "title": "Measure the length of the helix",
+     "prompt": "<p>Press <kbd>2</kbd> and click the alpha carbons of residue 1 and residue 23. VMD draws a dashed line with the distance.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "NewCartoon",
+        "coloring": "Structure"
+       },
+       {
+        "selection": "name CA",
+        "drawing": "VDW",
+        "coloring": "ResID",
+        "params": {
+         "sphereScale": 1.2
+        }
+       }
+      ],
+      "frame": 0
+     },
+     "checks": [
+      {
+       "type": "label",
+       "category": "Bonds",
+       "atoms": [
+        "resid 1 and name CA",
+        "resid 23 and name CA"
+       ],
+       "say": "A distance label between the CA of residues 1 and 23"
+      }
+     ],
+     "hints": [
+      "<p>The two ends of the helix are residues 1 and 23. The console shows the resid of each atom you click.</p>"
+     ],
+     "explain": "<ol><li>Press <kbd>2</kbd> in the display.</li><li>Click the CA of residue 1, then the CA of residue 23.</li></ol>",
+     "questions": [
+      {
+       "ask": "<p>What is the distance at frame 0, in &#8491;?</p>",
+       "type": "number",
+       "answer": 37.3,
+       "tol": 0.05,
+       "hint": "Read the number on the dashed line, or in the Labels window."
+      }
+     ]
+    },
+    {
+     "id": "graph",
+     "title": "Graph it over the trajectory",
+     "prompt": "<p>We made the same distance label for you. Open <b>Graphics &gt; Labels...</b>, choose <b>Bonds</b>, click the label, open the <b>Graph</b> tab and press <b>Graph</b>.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "NewCartoon",
+        "coloring": "Structure"
+       }
+      ],
+      "frame": 0,
+      "labels": [
+       {
+        "category": "Bonds",
+        "atoms": [
+         "resid 1 and name CA",
+         "resid 23 and name CA"
+        ]
+       }
+      ]
+     },
+     "checks": [
+      {
+       "type": "graphed",
+       "category": "Bonds",
+       "say": "Graph the distance over every frame"
+      }
+     ],
+     "hints": [
+      "<p>The category menu at the top of the Labels window starts on Atoms. Switch it to Bonds.</p>"
+     ],
+     "explain": "<ol><li><b>Graphics &gt; Labels...</b></li><li>Category: Bonds, click the label.</li><li><b>Graph</b> tab, <b>Graph</b>.</li></ol>",
+     "questions": [
+      {
+       "ask": "<p>What is the largest distance in the graph, to the nearest &#8491;?</p>",
+       "type": "number",
+       "answer": 38,
+       "tol": 0.5,
+       "hint": "Read the highest point of the line."
+      },
+      {
+       "ask": "<p>Over 500 ps, does the helix keep about the same length?</p>",
+       "type": "choice",
+       "options": [
+        "Yes, it stays a helix and changes by only a few &#8491;",
+        "No, it unfolds and stretches",
+        "No, it folds in half"
+       ],
+       "answer": "Yes, it stays a helix and changes by only a few &#8491;",
+       "hint": ""
+      }
+     ]
+    },
+    {
+     "id": "hbond",
+     "title": "A helical hydrogen bond",
+     "prompt": "<p>In an alpha helix the backbone O of residue <i>i</i> takes a hydrogen bond from the backbone N of residue <i>i</i> + 4. Measure the distance from the O of residue 5 to the N of residue 9. We drew the backbone as Licorice with the atom names colored, so look for a red O and a blue N.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "NewCartoon",
+        "coloring": "Structure",
+        "material": "Transparent"
+       },
+       {
+        "selection": "backbone and resid 4 to 10",
+        "drawing": "Licorice",
+        "coloring": "Name"
+       }
+      ],
+      "frame": 0
+     },
+     "checks": [
+      {
+       "type": "label",
+       "category": "Bonds",
+       "atoms": [
+        "resid 5 and name O",
+        "resid 9 and name N"
+       ],
+       "say": "A distance label from O of residue 5 to N of residue 9"
+      }
+     ],
+     "hints": [
+      "<p>Only residues 4 to 10 are drawn as sticks, so the right atoms are easier to find.</p>",
+      "<p>Check each click in the VMD Console: you want name: O with resid: 5, and name: N with resid: 9.</p>"
+     ],
+     "explain": "<ol><li>Press <kbd>2</kbd>.</li><li>Click the O of residue 5 and the N of residue 9.</li></ol>",
+     "questions": [
+      {
+       "ask": "<p>What is the O to N distance at frame 0, in &#8491;?</p>",
+       "type": "number",
+       "answer": 2.92,
+       "tol": 0.05,
+       "hint": ""
+      },
+      {
+       "ask": "<p>Is that close enough for a hydrogen bond (heavy atoms within about 3.5 &#8491;)?</p>",
+       "type": "choice",
+       "options": [
+        "Yes",
+        "No"
+       ],
+       "answer": "Yes",
+       "hint": ""
+      }
+     ]
+    },
+    {
+     "id": "angle",
+     "title": "Measure an angle",
+     "prompt": "<p>Press <kbd>3</kbd> and click the N, CA and C of residue 10, in that order. This backbone angle (often called tau) sits near the tetrahedral angle.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "NewCartoon",
+        "coloring": "Structure",
+        "material": "Transparent"
+       },
+       {
+        "selection": "backbone and resid 9 to 11",
+        "drawing": "Licorice",
+        "coloring": "Name"
+       }
+      ],
+      "frame": 0
+     },
+     "checks": [
+      {
+       "type": "label",
+       "category": "Angles",
+       "atoms": [
+        "resid 10 and name N",
+        "resid 10 and name CA",
+        "resid 10 and name C"
+       ],
+       "say": "An angle label on N, CA, C of residue 10"
+      }
+     ],
+     "hints": [
+      "<p>The middle click is the vertex of the angle, so click CA second.</p>"
+     ],
+     "explain": "<ol><li>Press <kbd>3</kbd>.</li><li>Click N, then CA, then C of residue 10.</li></ol>",
+     "questions": [
+      {
+       "ask": "<p>What is the angle at frame 0, in degrees?</p>",
+       "type": "number",
+       "answer": 115.3,
+       "tol": 0.5,
+       "hint": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hbonds",
+   "title": "Hydrogen bonds",
+   "summary": "The HBonds drawing method, and counting hydrogen bonds over the trajectory.",
+   "intro": "<p>VMD finds a hydrogen bond with two geometric rules. The donor (a heavy atom such as N or O with a hydrogen on it) and the acceptor must be closer than the <b>distance cutoff</b>, and the angle donor, hydrogen, acceptor must be within the <b>angle cutoff</b> of a straight line. VMD's defaults are 3.0 &#8491; and 20 degrees, which are strict. Many papers use 3.5 &#8491;, so always report the cutoffs you used.</p><p>There are two tools. The <b>HBonds</b> drawing method draws dashed lines for the bonds in one frame, inside one selection. The <b>Hydrogen Bonds</b> plugin (<b>Extensions &gt; Analysis &gt; Hydrogen Bonds</b>) counts them in every frame, between one selection or two, and can list which residues take part and for what fraction of the run (the occupancy).</p><p>With only Selection 1 filled in, the plugin counts bonds inside it. With two selections it counts bonds between them, in both directions.</p>",
+   "exercises": [
+    {
+     "id": "draw",
+     "title": "Draw them",
+     "prompt": "<p>Add a rep of <span class=\"mono\">protein</span> drawn with the <b>HBonds</b> drawing method, next to the cartoon. Count the dashed lines at frame 0. Then change its <b>Distance Cutoff</b> to 3.5 and count again.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "NewCartoon",
+        "coloring": "Structure",
+        "material": "Transparent"
+       }
+      ],
+      "frame": 0,
+      "open": [
+       "reps"
+      ]
+     },
+     "checks": [
+      {
+       "type": "rep",
+       "selection": "protein",
+       "drawing": "HBonds",
+       "distance": 3.5,
+       "say": "An HBonds rep of protein with a 3.5 &#8491; distance cutoff"
+      }
+     ],
+     "hints": [
+      "<p>Drawing Method is on the Draw style tab. The cutoffs appear below it once you pick HBonds.</p>",
+      "<p>Rotate the view so the dashed lines do not hide behind the cartoon.</p>"
+     ],
+     "explain": "<ol><li><b>Create Rep</b>, Selected Atoms: <span class=\"mono\">protein</span>, Drawing Method: HBonds.</li><li>Count, then set Distance Cutoff to 3.5 and press Return.</li></ol>",
+     "questions": [
+      {
+       "ask": "<p>How many hydrogen bonds does the peptide make with itself at frame 0 with the default 3.0 &#8491; cutoff?</p>",
+       "type": "number",
+       "answer": 2,
+       "tol": 0,
+       "hint": "Set the cutoff back to 3.0 to count them."
+      },
+      {
+       "ask": "<p>And with a 3.5 &#8491; cutoff?</p>",
+       "type": "number",
+       "answer": 7,
+       "tol": 0,
+       "hint": ""
+      }
+     ]
+    },
+    {
+     "id": "count",
+     "title": "Count them in every frame",
+     "prompt": "<p>Open <b>Extensions &gt; Analysis &gt; Hydrogen Bonds</b>. Leave Selection 1 as <span class=\"mono\">protein</span>, Selection 2 empty, Frames <span class=\"mono\">all</span> and the default cutoffs. Press <b>Find hydrogen bonds!</b></p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "NewCartoon",
+        "coloring": "Structure"
+       }
+      ],
+      "frame": 0
+     },
+     "checks": [
+      {
+       "type": "hbonds",
+       "sel1": "protein",
+       "sel2": "",
+       "dist": 3.0,
+       "angle": 20,
+       "allFrames": true,
+       "say": "Count the peptide's own hydrogen bonds in every frame, default cutoffs"
+      }
+     ],
+     "hints": [
+      "<p>The plugin is under Extensions, then Analysis.</p>"
+     ],
+     "explain": "<ol><li><b>Extensions &gt; Analysis &gt; Hydrogen Bonds</b>.</li><li>Keep the defaults and press <b>Find hydrogen bonds!</b></li></ol>",
+     "questions": [
+      {
+       "ask": "<p>What is the highest number of hydrogen bonds in any frame?</p>",
+       "type": "number",
+       "answer": 8,
+       "tol": 0,
+       "hint": "Read the top of the graph."
+      },
+      {
+       "ask": "<p>An ideal 23 residue helix has about 19 backbone hydrogen bonds. Why does VMD count far fewer?</p>",
+       "type": "choice",
+       "options": [
+        "The 3.0 &#8491; and 20 degree cutoffs are strict, and the helix breathes",
+        "The peptide is not a helix",
+        "VMD only counts side chain bonds"
+       ],
+       "answer": "The 3.0 &#8491; and 20 degree cutoffs are strict, and the helix breathes",
+       "hint": ""
+      }
+     ]
+    },
+    {
+     "id": "water",
+     "title": "Peptide to water",
+     "prompt": "<p>Now count the hydrogen bonds between the peptide and the water. Put <span class=\"mono\">protein</span> in Selection 1 and <span class=\"mono\">water</span> in Selection 2, and run it on all frames.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "NewCartoon",
+        "coloring": "Structure"
+       }
+      ],
+      "frame": 0,
+      "open": [
+       "hbonds"
+      ]
+     },
+     "checks": [
+      {
+       "type": "hbonds",
+       "sel1": "protein",
+       "sel2": "water",
+       "allFrames": true,
+       "say": "Count protein to water hydrogen bonds in every frame"
+      }
+     ],
+     "hints": [
+      "<p>The water selection is large, so this run takes a few seconds.</p>"
+     ],
+     "explain": "<ol><li>Selection 1: <span class=\"mono\">protein</span>. Selection 2: <span class=\"mono\">water</span>.</li><li><b>Find hydrogen bonds!</b></li></ol>",
+     "questions": [
+      {
+       "ask": "<p>How does the count compare with the peptide's own hydrogen bonds?</p>",
+       "type": "choice",
+       "options": [
+        "Many more bonds to water",
+        "About the same",
+        "Fewer bonds to water"
+       ],
+       "answer": "Many more bonds to water",
+       "hint": ""
+      }
+     ]
+    },
+    {
+     "id": "pairs",
+     "title": "Which pairs last?",
+     "prompt": "<p>Run the peptide's own hydrogen bonds again with <b>Calculate detailed info for:</b> set to <b>Residue pairs</b>. The table lists each donor and acceptor residue (Main means backbone, Side means side chain) and the percent of frames in which the bond was there.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "NewCartoon",
+        "coloring": "Structure"
+       }
+      ],
+      "frame": 0,
+      "open": [
+       "hbonds"
+      ]
+     },
+     "checks": [
+      {
+       "type": "hbonds",
+       "sel1": "protein",
+       "sel2": "",
+       "allFrames": true,
+       "say": "Count the peptide's own hydrogen bonds with residue pair details"
+      }
+     ],
+     "hints": [
+      "<p>The detail menu is just above Output options.</p>"
+     ],
+     "explain": "<ol><li>Selection 1: <span class=\"mono\">protein</span>, Selection 2 empty.</li><li>Calculate detailed info for: Residue pairs.</li><li><b>Find hydrogen bonds!</b></li></ol>",
+     "questions": [
+      {
+       "ask": "<p>Which donor residue has the highest occupancy? Give its name and number, like ALA15.</p>",
+       "type": "text",
+       "answer": [
+        "VAL17",
+        "VAL17-Main"
+       ],
+       "hint": "It is the first row of the table."
+      },
+      {
+       "ask": "<p>What is its occupancy, in percent?</p>",
+       "type": "number",
+       "answer": 48.04,
+       "tol": 0.5,
+       "hint": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "images",
+   "title": "Make an image",
+   "summary": "Set up the scene, then render with Snapshot or Tachyon.",
+   "intro": "<p>A figure for a paper or a talk usually needs a white background, no axes, and an orthographic view. Perspective makes near parts look bigger, which looks natural on screen but distorts sizes in a figure. Orthographic keeps sizes true.</p><ul><li>Background: <b>Graphics &gt; Colors...</b>, then Categories <b>Display</b>, Names <b>Background</b>, Colors <b>8 white</b>.</li><li>Projection: <b>Display &gt; Orthographic</b>.</li><li>Axes: <b>Display &gt; Axes &gt; Off</b>.</li></ul><p><b>File &gt; Render...</b> saves the picture. <b>Snapshot</b> grabs exactly what is on screen, at screen size. <b>TachyonInternal</b> ray traces the scene inside VMD, with smoother shading and shadows, and is the usual choice for figures. Both write a .tga file into VMD's working folder. The other renderers write a scene file for a separate program.</p><p>In this practice version both renderers give you a PNG of the display to download, so you can see the workflow. Real Tachyon looks better than the practice image.</p>",
+   "exercises": [
+    {
+     "id": "scene",
+     "title": "Set up the scene",
+     "prompt": "<p>Make the background white, switch to an orthographic view, and turn the axes off.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "NewCartoon",
+        "coloring": "Structure"
+       },
+       {
+        "selection": "resname LYS",
+        "drawing": "Licorice",
+        "coloring": "Name"
+       }
+      ],
+      "frame": 0
+     },
+     "checks": [
+      {
+       "type": "display",
+       "background": "white",
+       "say": "A white background"
+      },
+      {
+       "type": "display",
+       "projection": "Orthographic",
+       "say": "An orthographic view"
+      },
+      {
+       "type": "display",
+       "axes": "Off",
+       "say": "No axes"
+      }
+     ],
+     "hints": [
+      "<p>The background color is in <b>Graphics &gt; Colors...</b>, under Display and Background.</p>",
+      "<p>Orthographic and Axes are both in the Display menu.</p>"
+     ],
+     "explain": "<ol><li><b>Graphics &gt; Colors...</b>: Display, Background, 8 white.</li><li><b>Display &gt; Orthographic</b>.</li><li><b>Display &gt; Axes &gt; Off</b>.</li></ol>",
+     "questions": [
+      {
+       "ask": "<p>Why use an orthographic view for a figure?</p>",
+       "type": "choice",
+       "options": [
+        "Parts of the molecule keep their true relative size",
+        "It renders faster",
+        "It adds shadows"
+       ],
+       "answer": "Parts of the molecule keep their true relative size",
+       "hint": ""
+      }
+     ]
+    },
+    {
+     "id": "render",
+     "title": "Snapshot and Tachyon",
+     "prompt": "<p>Open <b>File &gt; Render...</b> and render the scene once with <b>Snapshot</b> and once with <b>TachyonInternal</b>. Download one of the images.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "NewCartoon",
+        "coloring": "Structure"
+       },
+       {
+        "selection": "resname LYS",
+        "drawing": "Licorice",
+        "coloring": "Name"
+       }
+      ],
+      "frame": 0,
+      "display": {
+       "background": 8,
+       "projection": "Orthographic",
+       "axes": "Off"
+      }
+     },
+     "checks": [
+      {
+       "type": "rendered",
+       "renderer": "Snapshot",
+       "say": "Render with Snapshot"
+      },
+      {
+       "type": "rendered",
+       "renderer": "TachyonInternal",
+       "say": "Render with TachyonInternal"
+      }
+     ],
+     "hints": [
+      "<p>Pick the renderer from the menu at the top, then press <b>Start Rendering</b>.</p>"
+     ],
+     "explain": "<ol><li><b>File &gt; Render...</b></li><li>Snapshot, <b>Start Rendering</b>.</li><li>TachyonInternal, <b>Start Rendering</b>.</li></ol>",
+     "questions": [
+      {
+       "ask": "<p>Which renderer gives exactly what is on screen, at screen size?</p>",
+       "type": "choice",
+       "options": [
+        "Snapshot",
+        "TachyonInternal",
+        "POV3"
+       ],
+       "answer": "Snapshot",
+       "hint": ""
+      },
+      {
+       "ask": "<p>What file name does VMD suggest for the image?</p>",
+       "type": "text",
+       "answer": [
+        "vmdscene.tga"
+       ],
+       "hint": "It is in the Filename box."
+      }
+     ]
+    },
+    {
+     "id": "state",
+     "title": "Save your work",
+     "prompt": "<p>Choose <b>File &gt; Save Visualization State...</b>. VMD writes a small script with the files you loaded and every rep, so you can rebuild this view later with <b>File &gt; Load Visualization State...</b>.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "NewCartoon",
+        "coloring": "Structure"
+       },
+       {
+        "selection": "resname LYS",
+        "drawing": "Licorice",
+        "coloring": "Name"
+       }
+      ],
+      "frame": 0
+     },
+     "checks": [
+      {
+       "type": "event",
+       "name": "saveState",
+       "say": "Save the visualization state"
+      }
+     ],
+     "hints": [
+      "<p>It is in the File menu of VMD Main.</p>"
+     ],
+     "explain": "<p><b>File &gt; Save Visualization State...</b> Open the downloaded file in a text editor to see the commands VMD wrote.</p>",
+     "questions": [
+      {
+       "ask": "<p>What file ending does the saved state have?</p>",
+       "type": "text",
+       "answer": [
+        ".vmd",
+        "vmd"
+       ],
+       "hint": "Look at the downloaded file name."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "movies",
+   "title": "Make a movie",
+   "summary": "Movie Maker: a rotating view, and a movie of the trajectory.",
+   "intro": "<p><b>Extensions &gt; Visualization &gt; Movie Maker</b> turns the display into a movie. Its three menus set the job. <b>Renderer</b> picks Snapshot (fast) or Internal Tachyon (better looking, slower). <b>Movie Settings</b> picks the motion: <b>Rock and Roll</b> swings a still structure back and forth, <b>Rotation about Y axis</b> spins it, and <b>Trajectory</b> plays the frames. <b>Format</b> picks the file type.</p><p><b>Trajectory step size</b> renders every frame (1), every second frame (2), and so on, which makes long trajectories quicker to film. Movie Maker renders at the size of the display window, so resize the window first if you need a set size. It writes its frames and the movie into the working directory.</p><p>On a Mac or Windows computer the MPEG and GIF formats need extra programs (netpbm, ImageMagick or ffmpeg). If a format fails, choose image frames and join them with ffmpeg, or record the screen. In this practice version the browser records the display as a video you can download.</p>",
+   "exercises": [
+    {
+     "id": "rock",
+     "title": "Rock and roll",
+     "prompt": "<p>Open Movie Maker and make a movie with the default settings (Snapshot, Rock and Roll).</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "NewCartoon",
+        "coloring": "Structure"
+       },
+       {
+        "selection": "resname LYS",
+        "drawing": "Licorice",
+        "coloring": "Name"
+       }
+      ],
+      "frame": 0
+     },
+     "checks": [
+      {
+       "type": "movie",
+       "setting": "Rock and Roll",
+       "say": "Make a Rock and Roll movie"
+      }
+     ],
+     "hints": [
+      "<p>Movie Maker is under Extensions, then Visualization. Press <b>Make Movie</b>.</p>"
+     ],
+     "explain": "<ol><li><b>Extensions &gt; Visualization &gt; Movie Maker</b>.</li><li><b>Make Movie</b>.</li></ol>",
+     "questions": [
+      {
+       "ask": "<p>Does Rock and Roll show the trajectory?</p>",
+       "type": "choice",
+       "options": [
+        "No, it rocks the current frame",
+        "Yes, it plays every frame"
+       ],
+       "answer": "No, it rocks the current frame",
+       "hint": ""
+      }
+     ]
+    },
+    {
+     "id": "traj",
+     "title": "A trajectory movie",
+     "prompt": "<p>Set <b>Movie Settings</b> to <b>Trajectory</b>, set <b>Trajectory step size</b> to 2, and make the movie.</p>",
+     "setup": {
+      "load": [
+       "magainin2_md.gro",
+       "magainin2_md.xtc"
+      ],
+      "reps": [
+       {
+        "selection": "protein",
+        "drawing": "NewCartoon",
+        "coloring": "Structure"
+       },
+       {
+        "selection": "resname LYS",
+        "drawing": "Licorice",
+        "coloring": "Name"
+       }
+      ],
+      "frame": 0,
+      "open": [
+       "movie"
+      ]
+     },
+     "checks": [
+      {
+       "type": "movie",
+       "setting": "Trajectory",
+       "step": 2,
+       "say": "Make a Trajectory movie with step size 2"
+      }
+     ],
+     "hints": [
+      "<p>Type 2 in the step size box and press Return before you press Make Movie.</p>"
+     ],
+     "explain": "<ol><li>Movie Settings: Trajectory.</li><li>Trajectory step size: 2.</li><li><b>Make Movie</b>.</li></ol>",
+     "questions": [
+      {
+       "ask": "<p>The molecule has 102 frames (0 to 101). How many frames does a step size of 2 put in the movie?</p>",
+       "type": "number",
+       "answer": 51,
+       "tol": 0,
+       "hint": "Frames 0, 2, 4 and so on up to 100."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

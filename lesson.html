@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson · VMD Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/vmd.css">
+<script src="vendor/3Dmol-min.js"></script>
+</head>
+<body>
+<header class="top"></header>
+<main class="page lesson wide">
+  <section class="intro">
+    <p class="eyebrow" id="lesson-num"></p>
+    <h1 id="lesson-title"></h1>
+    <details class="reading" id="reading">
+      <summary>Read this first</summary>
+      <div class="prose" id="lesson-intro"></div>
+    </details>
+  </section>
+
+  <nav class="ex-tabs" id="ex-tabs" role="tablist" aria-label="Exercises"></nav>
+
+  <div class="work vmd-work">
+    <section class="task card">
+      <p class="eyebrow" id="ex-kind"></p>
+      <h2 id="ex-title"></h2>
+      <div class="prose" id="ex-prompt"></div>
+      <div class="checks-wrap">
+        <p class="label">What VMD should show</p>
+        <ul class="checks" id="checks" aria-live="polite"></ul>
+      </div>
+      <div class="questions" id="questions" hidden></div>
+      <ol class="hints" id="hints"></ol>
+      <div class="task-acts">
+        <button type="button" class="btn" id="hint-btn">Hint</button>
+        <button type="button" class="btn ghost" id="sol-btn">Show the steps</button>
+        <button type="button" class="btn ghost" id="restart">Start over</button>
+      </div>
+      <div class="solution prose" id="solution" hidden></div>
+      <p class="res-done" id="done-msg" hidden></p>
+      <a class="btn primary next" id="next-ex" href="#" hidden></a>
+    </section>
+
+    <section class="desk-side">
+      <p class="py-status" id="status" role="status" hidden></p>
+      <div id="desk"></div>
+      <p class="muted small">Drag a window by its title bar and resize it from the bottom right corner. Click the 3D display first to use VMD's keys (r rotate, t translate, s scale, 1 to 4 labels, = reset view).</p>
+    </section>
+  </div>
+</main>
+<footer class="foot"><p>This is a practice copy of VMD 1.9 that runs in your browser. It copies the windows you will use in real VMD, but not every option. Nothing you do is sent anywhere, and your progress is saved in this browser only.</p></footer>
+<script type="module" src="js/lesson.js"></script>
+</body>
+</html>

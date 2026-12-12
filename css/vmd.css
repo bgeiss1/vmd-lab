@@ -1,0 +1,103 @@
+/* The simulated VMD desktop. Its windows copy the plain grey Tk look of VMD 1.9 so students
+   recognise them later, while the page around them keeps the CSU style. */
+.vmd-desk { position: relative; background: #6f7c87; border-radius: 10px; overflow: hidden; height: min(82vh, 860px); min-height: 560px; font: 13px/1.35 "Helvetica Neue", Arial, sans-serif; color: #000; user-select: none; }
+.vmd-desk input, .vmd-desk select, .vmd-desk textarea, .vmd-desk button { font: 12px "Helvetica Neue", Arial, sans-serif; color: #000; }
+.vmd-desk .mono, .vmd-desk pre, .vmd-desk textarea { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+.vmd-menulayer { position: absolute; inset: 0; pointer-events: none; z-index: 100000; }
+.vmd-menulayer > * { pointer-events: auto; }
+
+.tkwin { position: absolute; display: flex; flex-direction: column; background: #d9d9d9; border: 1px solid #555; border-radius: 6px 6px 3px 3px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); min-width: 220px; min-height: 90px; overflow: hidden; }
+.tk-title { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 24px; padding: 0 4px 0 10px; background: linear-gradient(#ececec, #cfcfcf); border-bottom: 1px solid #9a9a9a; cursor: move; font-weight: 600; font-size: 12px; white-space: nowrap; touch-action: none; }
+.tk-title span { overflow: hidden; text-overflow: ellipsis; }
+.tk-x { border: 0; background: none; font-size: 16px; line-height: 1; padding: 0 6px; cursor: pointer; }
+.tk-x:hover { color: #b00; }
+.tk-body { flex: 1; overflow: auto; padding: 6px 8px; display: flex; flex-direction: column; gap: 5px; }
+.tk-grip { position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize; background: linear-gradient(135deg, transparent 50%, #888 50%, #888 60%, transparent 60%, transparent 70%, #888 70%, #888 80%, transparent 80%); touch-action: none; }
+.tkwin button { background: linear-gradient(#f6f6f6, #dcdcdc); border: 1px solid #8a8a8a; border-radius: 4px; padding: 2px 9px; cursor: pointer; }
+.tkwin button:hover:not(:disabled) { background: #fff; }
+.tkwin button:disabled { color: #8a8a8a; cursor: default; }
+.tkwin button.primary { font-weight: 600; border-color: #3a3a3a; }
+.tkwin button.on { background: #b9d3ee; }
+.tkwin input[type=text], .tkwin input[type=number], .tkwin textarea, .tkwin select { background: #fff; border: 1px solid #8a8a8a; border-radius: 2px; padding: 1px 3px; }
+.tkwin input[type=number] { width: 5.5em; }
+.tkwin textarea { width: 100%; resize: vertical; user-select: text; }
+.tkwin input, .tkwin textarea { user-select: text; }
+.tkwin .row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.tkwin .row.right { justify-content: flex-end; }
+.tkwin .col { display: flex; flex-direction: column; gap: 2px; }
+.tkwin fieldset { border: 1px solid #a8a8a8; border-radius: 3px; margin: 0; padding: 4px 8px; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.tkwin legend { padding: 0 4px; }
+.tkwin .form { display: flex; flex-direction: column; gap: 6px; }
+.tkwin .tiny { font-size: 11px; color: #333; margin: 0; }
+.tkwin .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
+.tkwin .grid2 label { display: flex; flex-direction: column; gap: 2px; }
+.tkwin p { margin: 0; }
+.tkwin [hidden] { display: none !important; }
+
+/* VMD Main */
+.vmd-menubar { display: flex; gap: 0; border-bottom: 1px solid #a8a8a8; margin: -6px -8px 0; padding: 0 4px; background: #e4e4e4; flex: none; }
+.tkwin .vmd-mbtn { border: 0; background: none; border-radius: 0; padding: 3px 9px; }
+.tkwin .vmd-mbtn:hover, .tkwin .vmd-mbtn.open { background: #3875d7; color: #fff; }
+.vmd-menu { position: absolute; background: #f2f2f2; border: 1px solid #777; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3); padding: 3px 0; min-width: 190px; display: flex; flex-direction: column; font: 12px "Helvetica Neue", Arial, sans-serif; }
+.vmd-menu button { display: flex; justify-content: space-between; gap: 18px; border: 0; background: none; text-align: left; padding: 3px 14px; cursor: pointer; font: inherit; color: #000; }
+.vmd-menu button:hover:not(:disabled) { background: #3875d7; color: #fff; }
+.vmd-menu button:disabled { color: #9a9a9a; cursor: default; }
+.vmd-menu kbd { font: inherit; color: inherit; opacity: 0.7; }
+.vmd-menu hr { border: 0; border-top: 1px solid #c4c4c4; margin: 3px 0; width: 100%; }
+.mol-table-wrap, .rep-list-wrap { background: #fff; border: 1px solid #8a8a8a; overflow: auto; min-height: 54px; flex: 1; }
+.mol-table, .rep-list { border-collapse: collapse; width: 100%; font-size: 12px; }
+.mol-table th, .rep-list th { position: sticky; top: 0; background: #e8e8e8; font-weight: 600; text-align: left; padding: 1px 5px; border-bottom: 1px solid #aaa; }
+.mol-table td, .rep-list td { padding: 1px 5px; white-space: nowrap; cursor: default; }
+.mol-table td.flag { text-align: center; color: #000; cursor: pointer; width: 1.6em; font-weight: 600; }
+.mol-table td.flag.off { color: #c00; text-decoration: line-through; }
+.mol-table th.wide, .mol-table td.wide { width: 100%; }
+.mol-table tr.sel td, .rep-list tr.sel td { background: #b9d3ee; }
+.rep-list tr.hidden-rep td { color: #c0306a; background: #ffd9e6; }
+.rep-list tr.sel.hidden-rep td { background: #f3b6cc; }
+.rep-list small { color: #555; }
+.anim { flex: none; display: flex; flex-direction: column; gap: 3px; }
+.anim-row { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+.anim-row.small { font-size: 11px; gap: 10px; }
+.anim-row button { padding: 1px 6px; min-width: 26px; }
+.frame-entry { width: 4em; text-align: right; }
+.frame-slider { flex: 1; min-width: 80px; }
+.anim-step { width: 3.5em !important; }
+
+/* OpenGL Display */
+.tkwin[data-id="display"] .tk-body { padding: 0; position: relative; background: #000; }
+.gl { position: absolute; inset: 0; outline: none; }
+.gl:focus-visible { box-shadow: inset 0 0 0 2px #c8c372; }
+.gl-overlay { position: absolute; inset: 0; z-index: 5; cursor: move; touch-action: none; }
+.gl-mode { position: absolute; top: 6px; right: 8px; z-index: 6; background: rgba(255, 255, 255, 0.85); color: #000; font-size: 11px; padding: 2px 8px; border-radius: 3px; pointer-events: none; }
+.vmd-axes { position: absolute; z-index: 4; pointer-events: none; }
+.vmd-axes.lower-left { left: 6px; bottom: 6px; }
+.vmd-axes.lower-right { right: 6px; bottom: 6px; }
+.vmd-axes.upper-left { left: 6px; top: 6px; }
+.vmd-axes.upper-right { right: 6px; top: 26px; }
+.vmd-axes.origin { left: calc(50% - 45px); top: calc(50% - 45px); }
+
+/* console */
+.tkwin[data-id="console"] .tk-body { padding: 0; }
+.vmd-console { margin: 0; padding: 4px 8px; background: #fff; color: #000; font-size: 11.5px; height: 100%; overflow: auto; white-space: pre-wrap; user-select: text; }
+
+/* representations */
+.tk-tabs { display: flex; gap: 2px; border-bottom: 1px solid #8a8a8a; margin-top: 4px; flex: none; }
+.tkwin .tk-tabs button { border-radius: 4px 4px 0 0; border-bottom: 0; padding: 2px 10px; background: #cfcfcf; }
+.tkwin .tk-tabs button[aria-selected=true] { background: #ececec; font-weight: 600; }
+.tk-tabpanes { background: #ececec; border: 1px solid #8a8a8a; border-top: 0; padding: 6px; display: flex; flex-direction: column; gap: 6px; }
+.tk-tabpanes .pane { display: flex; flex-direction: column; gap: 6px; }
+.sel-lists { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.sel-lists select { width: 100%; }
+.r-err, .f-msg, .h-msg, .rd-msg, .mm-msg { min-height: 1.2em; font-size: 12px; color: #000; }
+.r-err { color: #a00; font-weight: 600; }
+.chooser { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid #8a8a8a; flex: 1; overflow: auto; }
+.chooser li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 8px; cursor: default; }
+.chooser li.sel, .chooser li:focus { background: #b9d3ee; outline: none; }
+.chooser small { color: #555; }
+.path { margin: 0; font-size: 12px; }
+.l-picked { margin: 0; background: #fff; border: 1px solid #aaa; padding: 4px 6px; min-height: 5.5em; font-size: 11.5px; white-space: pre-wrap; user-select: text; }
+.mplot { width: 100%; height: auto; border: 1px solid #aaa; background: #fff; }
+.rendered { max-width: 100%; max-height: 70%; align-self: center; border: 1px solid #555; background: #000; }
+.btn-like { display: inline-block; background: linear-gradient(#f6f6f6, #dcdcdc); border: 1px solid #8a8a8a; border-radius: 4px; padding: 2px 9px; color: #000; text-decoration: none; }
+.h-detail-out { max-height: 160px; overflow: auto; background: #fff; }
+.h-detail-out:empty { display: none; }

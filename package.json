@@ -1,0 +1,11 @@
+{
+  "name": "vmd-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VMD Lab: practice with the VMD 1.9 windows for MD trajectory visualization, for MIP 662.",
+  "type": "module",
+  "scripts": {
+    "serve": "node serve.mjs",
+    "test": "node tests/run.mjs"
+  }
+}
