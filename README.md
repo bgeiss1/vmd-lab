@@ -26,7 +26,7 @@ No Node on the Mac? Use the copy inside VS Code:
 ELECTRON_RUN_AS_NODE=1 "/Applications/Visual Studio Code.app/Contents/MacOS/Code" serve.mjs
 ```
 
-`bash tools/make_app.sh` builds **VMD Lab Dashboard.app** on the Desktop. Double clicking it
+`bash tools/make_app.sh` builds **VMD Lab Dashboard.app** in `~/Desktop/MIP662/Dashboards`. Double clicking it
 starts the server (port 8006) and opens the dashboard.
 
 ## Edit lessons
