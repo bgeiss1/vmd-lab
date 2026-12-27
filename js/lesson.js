@@ -143,6 +143,17 @@ function runChecks() {
   else { link.textContent = 'Back to all lessons'; link.href = 'index.html'; link.onclick = null; }
 }
 
+// A fresh order every time a question is drawn, so the right answer has no usual place. The
+// lessons file keeps its own order, and grading goes by the option, not where it sits.
+function shuffled(list) {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
 function drawQuestions() {
   const qs = ex.questions || [];
   const box = $('questions');
@@ -152,7 +163,7 @@ function drawQuestions() {
   box.innerHTML = '<p class="label">Answer these</p>' + qs.map((q, k) => {
     const id = `q${k}`;
     let input;
-    if (q.type === 'choice') input = `<div class="q-opts" role="radiogroup">${q.options.map(o => `<label class="q-opt"><input type="radio" name="${id}" value="${esc(o)}"${a[k] === o ? ' checked' : ''}> ${esc(o)}</label>`).join('')}</div>`;
+    if (q.type === 'choice') input = `<div class="q-opts" role="radiogroup">${shuffled(q.options).map(o => `<label class="q-opt"><input type="radio" name="${id}" value="${esc(o)}"${a[k] === o ? ' checked' : ''}> ${esc(o)}</label>`).join('')}</div>`;
     else input = `<input class="q-input" id="${id}" type="text" inputmode="${q.type === 'number' ? 'decimal' : 'text'}" value="${esc(a[k] ?? '')}" autocomplete="off" spellcheck="false">`;
     return `<div class="q" data-k="${k}"><label class="q-ask" for="${id}">${q.ask}</label>${input}<p class="q-res" aria-live="polite"></p></div>`;
   }).join('');
