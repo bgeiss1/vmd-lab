@@ -5,7 +5,7 @@
 #   bash tools/make_data.sh /path/to/run /path/to/vmd-lab/data/files
 #
 # The run itself: magainin 2 (ideal helix, GIGKFLHSAKKFGKAFVGEIMNS), AMBER03, TIP3P water,
-# 0.15 M NaCl plus neutralizing ions, the same .mdp files as the GROMACS visualizer
+# 0.15 M NaCl plus neutralizing ions, the same .mdp files as the GROMACS Lab
 # (pr.mdp 50 ps restrained, short_md.mdp 50 ps, long_md.mdp 500 ps with a frame every 5 ps).
 # The 2026-12-11 copy ran on 4 CPU cores with GROMACS 2023.3 in about an hour.
 set -euo pipefail

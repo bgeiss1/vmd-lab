@@ -73,7 +73,7 @@ On a Mac the `vmd` program sits inside the app bundle, under `Contents/vmd/` in 
 ## Data
 
 `data/files/magainin2_md.gro` and `magainin2_md.xtc` come from a 500 ps production run of
-magainin 2 (AMBER03, TIP3P, Na+ and Cl-) with the GROMACS visualizer's .mdp files, centered and
+magainin 2 (AMBER03, TIP3P, Na+ and Cl-) with the GROMACS Lab's .mdp files, centered and
 made whole with `gmx trjconv -pbc mol -center`. `tools/make_data.sh` records the commands.
 `data/reference_t250.gro` is the 250 ps frame written by GROMACS, used only by the tests.
 
