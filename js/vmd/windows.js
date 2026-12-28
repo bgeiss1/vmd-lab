@@ -12,11 +12,11 @@ const VERSION = '1.9.4a57';
 // Window layout as fractions of the desktop: [left, top, width, height]
 // Tool windows open below VMD Main so its animation controls stay in reach.
 const LAYOUT = {
-  main: [0.0, 0.0, 0.37, 0.40],
-  display: [0.375, 0.0, 0.625, 0.75],
+  main: [0.0, 0.0, 0.42, 0.40],
+  display: [0.43, 0.0, 0.57, 0.75],
   console: [0.0, 0.76, 1.0, 0.24],
   files: [0.0, 0.41, 0.40, 0.44],
-  reps: [0.0, 0.41, 0.37, 0.59],
+  reps: [0.0, 0.41, 0.42, 0.59],
   labels: [0.0, 0.41, 0.37, 0.50],
   plot: [0.50, 0.30, 0.46, 0.46],
   hbonds: [0.0, 0.41, 0.40, 0.59],
